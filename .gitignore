@@ -1,0 +1,4 @@
+*.omni/
+seed/
+.cache/
+__pycache__/

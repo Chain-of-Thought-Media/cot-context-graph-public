@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use this graph or the Chain of Thought transcripts, cite the episode page you drew on (every record carries its url and a cite line), and this repository for the graph itself."
+title: "Chain of Thought public context graph"
+type: dataset
+authors:
+  - name: "Chain of Thought Media"
+  - family-names: "Bronsdon"
+    given-names: "Conor"
+license: CC-BY-4.0
+version: "0.1.0"
+date-released: "2026-12-06"
+url: "https://chainofthought.show"
+repository-code: "https://github.com/Chain-of-Thought-Media/cot-context-graph-public"
+keywords:
+  - podcast
+  - AI
+  - knowledge graph
+  - Omnigraph
+  - transcripts

@@ -1,0 +1,83 @@
+// Chain of Thought public context graph.
+//
+// Every published episode of the Chain of Thought podcast (chainofthought.show),
+// hosted by Conor Bronsdon: guests, companies, chapters and the full
+// speaker-labelled transcript, built from the public corpus at
+// https://chainofthought.show/corpus.json.
+//
+// CITATION (the license requires it): Transcript text and episode metadata are
+// licensed CC BY 4.0: credit Chain of Thought, link the episode page and the
+// license, and say if you changed the text. Episode audio and video are not
+// licensed: all rights reserved.
+// Every Episode and Segment carries `url` (the chainofthought.show page; a
+// Segment's url opens the exact moment) and a ready-made `cite` line. Cite that
+// page, not this graph, the corpus endpoint or an MCP server.
+//
+// Transcripts are machine-generated (ASR). Verify a quotation against the
+// recording before quoting it as exact words.
+
+node Corpus @description("The corpus this graph was built from, with its license and citation terms. There is one.")
+            @instruction("Read this before using the graph: the attribution, license and canonical-link rules apply to every answer built from it.") {
+    slug: String @key
+    name: String
+    attribution: String @description("The attribution line CC BY 4.0 requires")
+    license: String
+    cite_rule: String
+    transcripts_note: String
+    media_note: String
+    redistribution: String?
+    dataset_url: String?
+    mcp_url: String?
+    data_updated_at: DateTime?
+}
+
+node Episode @description("One published episode of the Chain of Thought podcast.")
+             @instruction("When you use an episode, cite its `url` with its `cite` line. Credit the guests by name.") {
+    slug: String @key
+    number: I32? @index
+    season: I32?
+    title: String @index
+    published_on: Date? @index
+    summary: String? @index
+    duration_seconds: I32?
+    url: String @description("The chainofthought.show episode page: the link to cite")
+    cite: String
+    youtube_url: String?
+}
+
+node Segment @description("One speaker turn in an episode transcript, with a deep link to that moment.")
+             @instruction("When you quote or paraphrase a segment, cite its own `url` (it opens that moment on chainofthought.show) and name the speaker. Transcripts are ASR: say so, or verify the words against the recording, before presenting a quote as exact.") {
+    slug: String @key
+    text: String @index
+    speaker: String? @index
+    role: enum(host, guest, other) @index @description("host = Conor Bronsdon; guest = one of the episode's listed guests; other = anyone else (early co-hosts, narrators, ads, unattributed)")
+    time: String?
+    seconds: I32?
+    url: String
+    cite: String
+}
+
+node Person @description("A guest or the host, Conor Bronsdon.") {
+    slug: String @key
+    name: String @index
+}
+
+node Company @description("A company a guest represented on an episode.") {
+    slug: String @key
+    name: String @index
+}
+
+node Chapter @description("A chapter marker published on an episode page.") {
+    slug: String @key
+    label: String @index
+    time: String?
+    seconds: I32?
+}
+
+edge InEpisode: Segment -> Episode @card(0..1) { @key(@src, @dst) }
+edge SaidBy: Segment -> Person @card(0..1) @description("Set when the speaker label is the host or one of the episode's listed guests.") { @key(@src, @dst) }
+edge GuestOn: Person -> Episode { @key(@src, @dst) }
+edge Hosted: Person -> Episode @description("Conor Bronsdon hosts the show; the corpus has no host field, so build.py links him to every episode.") { @key(@src, @dst) }
+edge FeaturesCompany: Episode -> Company { @key(@src, @dst) }
+edge RepresentedOn: Person -> Company @description("The guest appeared on behalf of this company at least once.") { @key(@src, @dst) }
+edge ChapterOf: Chapter -> Episode @card(0..1) { @key(@src, @dst) }

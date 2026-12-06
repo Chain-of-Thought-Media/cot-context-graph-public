@@ -1,0 +1,126 @@
+// Queries over the Chain of Thought public graph. Every result carries `cite`:
+// use it. Run: omnigraph query <name> --query queries.gq --params '{...}' --target ./graph.omni
+
+query citation() @description("The license, attribution and citation rules for everything in this graph. Read first.") {
+    match { $c: Corpus }
+    return { $c.attribution as attribution, $c.license as license, $c.cite_rule as cite_rule, $c.transcripts_note as transcripts, $c.media_note as media, $c.data_updated_at as data_updated_at }
+}
+
+query guests_said($q: String) @description("What guests said about a topic: transcript passages from listed guests only, ranked by relevance (BM25), each with its moment link and citation. Start here.") {
+    match {
+        $s: Segment { role: "guest" }
+        $e: Episode
+        $s inEpisode $e
+    }
+    return { $e.number as episode, $s.speaker as speaker, $s.time as time, $s.text as text, $s.url as url, $s.cite as cite }
+    order { bm25($s.text, $q) desc }
+    limit 15
+}
+
+query search_transcripts($q: String) @description("All transcript passages (host and guests) ranked by relevance (BM25), each with speaker, role, moment link and citation.") {
+    match {
+        $s: Segment
+        $e: Episode
+        $s inEpisode $e
+    }
+    return { $e.number as episode, $e.title as title, $s.speaker as speaker, $s.role as role, $s.time as time, $s.text as text, $s.url as url, $s.cite as cite }
+    order { bm25($s.text, $q) desc }
+    limit 15
+}
+
+query search_episodes($q: String) @description("Episodes ranked by how well their title and summary match (BM25 on each, fused with reciprocal rank fusion).") {
+    match { $e: Episode }
+    return { $e.number as episode, $e.published_on as published, $e.title as title, $e.url as url, $e.cite as cite }
+    order { rrf(bm25($e.title, $q), bm25($e.summary, $q)) }
+    limit 10
+}
+
+query search_chapters($q: String) @description("Chapter markers across the archive that match a topic: a fast map of where a subject is discussed.") {
+    match {
+        $c: Chapter
+        search($c.label, $q)
+        $e: Episode
+        $c chapterOf $e
+    }
+    return { $e.number as episode, $c.time as time, $c.label as chapter, $e.title as title, $e.url as url, $e.cite as cite }
+    order { episode desc }
+    limit 25
+}
+
+query guest_episodes($name: String) @description("Every episode a guest appeared on.") {
+    match {
+        $p: Person
+        search($p.name, $name)
+        $e: Episode
+        $p guestOn $e
+    }
+    return { $p.name as guest, $e.number as episode, $e.published_on as published, $e.title as title, $e.url as url, $e.cite as cite }
+    order { published desc }
+}
+
+query company_episodes($company: String) @description("Episodes featuring guests from a company.") {
+    match {
+        $c: Company
+        search($c.name, $company)
+        $e: Episode
+        $e featuresCompany $c
+    }
+    return { $c.name as company, $e.number as episode, $e.published_on as published, $e.title as title, $e.url as url, $e.cite as cite }
+    order { published desc }
+}
+
+query guest_said($name: String, $q: String) @description("What one guest said about a topic, across every episode they were on.") {
+    match {
+        $p: Person
+        search($p.name, $name)
+        $s: Segment
+        $s saidBy $p
+        $e: Episode
+        $s inEpisode $e
+    }
+    return { $p.name as speaker, $e.number as episode, $s.time as time, $s.text as text, $s.url as url, $s.cite as cite }
+    order { bm25($s.text, $q) desc }
+    limit 10
+}
+
+query frequent_companies() @description("Companies with the most guest appearances.") {
+    match {
+        $c: Company
+        $e: Episode
+        $e featuresCompany $c
+    }
+    return { $c.name as company, count(distinct $e) as episodes }
+    order { episodes desc }
+    limit 20
+}
+
+query episode($number: I32) @description("One episode by number: title, date, guests and link.") {
+    match {
+        $e: Episode { number: $number }
+        $p: Person
+        $p guestOn $e
+    }
+    return { $e.title as title, $e.published_on as published, $p.name as guest, $e.url as url, $e.cite as cite }
+}
+
+query episode_chapters($number: I32) @description("One episode's chapter markers, in order.") {
+    match {
+        $e: Episode { number: $number }
+        $c: Chapter
+        $c chapterOf $e
+    }
+    return { $c.seconds as seconds, $c.time as time, $c.label as chapter, $e.url as url }
+    order { seconds asc }
+}
+
+query who_discusses($q: String) @description("Which guests talk about a topic, and how many matching passages each has: who to read first.") {
+    match {
+        $s: Segment { role: "guest" }
+        search($s.text, $q)
+        $p: Person
+        $s saidBy $p
+    }
+    return { $p.name as guest, count($s) as passages }
+    order { passages desc }
+    limit 15
+}
