@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Social preview</title>
+<!-- Node and edge names and directions from schema.pg. -->
+<!-- Render with card.py from https://github.com/conorbronsdon/agent-skills/tree/main/social-preview -->
+<style>
+:root{--cot-font-brand:'Figtree', system-ui, sans-serif;--cot-gradient-ground:radial-gradient(ellipse 125% 110% at 30% 30%, #a8202f 0%, #5e0f1d 55%, #2a0612 100%);--cot-warm:#f6e3dd;--cot-warm-dim:#f0cfc8;--cot-white:#ffffff;--cot-wine-deep:#2a0612;--cot-wine-mid:#5e0f1d;--cot-yellow:#ffd84d}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1280px;height:640px;overflow:hidden}
+:root{--sans:Inter,"Segoe UI","Helvetica Neue",Arial,sans-serif;--mono:"JetBrains Mono",Consolas,Menlo,"DejaVu Sans Mono",monospace}
+.copy{display:flex;flex-direction:column}
+h1{font:700 60px/1.05 var(--mono);letter-spacing:-2px}
+.headline{font-size:39px;line-height:1.22;font-weight:600;margin-top:30px}
+.support{font-size:25px;line-height:1.4;color:var(--muted);margin-top:22px}
+.foot{margin-top:auto;font-size:21px;color:var(--muted)}
+@font-face{font-family:Figtree;src:url(social-preview-assets/Figtree.ttf);font-weight:100 900}
+body{--ink:var(--cot-white);--muted:var(--cot-warm);background:var(--cot-gradient-ground);color:var(--ink);font-family:var(--cot-font-brand);display:grid;grid-template-columns:490px 1fr;gap:44px;padding:60px 64px}
+h1{font:800 58px/1.05 Figtree,sans-serif;letter-spacing:-1.5px}
+.headline{font-size:37px}.y{color:var(--cot-yellow)}
+.logo{margin-top:auto;height:112px;align-self:flex-start}
+.panel{align-self:center;background:var(--cot-wine-deep);border-radius:10px;padding:32px 30px}
+.panel{padding:30px 20px 30px 30px}.panel svg{display:block;font-family:Figtree}
+</style></head><body>
+<div class="copy"><h1>Public context graph</h1><p class="headline">Every published episode,<br>as a graph your agents<br>can query</p><p class="support">Every passage links back<br>to the moment it was said</p><img class="logo" src="social-preview-assets/cot-stacked-white-yellow.svg" alt="Chain of Thought Podcast"></div><div class="panel"><svg width="568" height="420" viewBox="0 0 568 420"><defs><marker id="a" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" style="fill:var(--cot-warm-dim)"/></marker></defs><line x1="172" y1="44" x2="382" y2="44" style="stroke:var(--cot-warm-dim)" stroke-width="3" marker-end="url(#a)"/><text x="277" y="32" text-anchor="middle" font-size="22" style="fill:var(--cot-warm)">SaidBy</text><line x1="112" y1="78" x2="222" y2="172" style="stroke:var(--cot-warm-dim)" stroke-width="3" marker-end="url(#a)"/><text x="142" y="144" text-anchor="end" font-size="22" style="fill:var(--cot-warm)">InEpisode</text><line x1="440" y1="78" x2="326" y2="172" style="stroke:var(--cot-warm-dim)" stroke-width="3" marker-end="url(#a)"/><text x="404" y="144" text-anchor="start" font-size="22" style="fill:var(--cot-warm)">GuestOn</text><line x1="112" y1="342" x2="222" y2="248" style="stroke:var(--cot-warm-dim)" stroke-width="3" marker-end="url(#a)"/><text x="142" y="290" text-anchor="end" font-size="22" style="fill:var(--cot-warm)">ChapterOf</text><line x1="326" y1="248" x2="440" y2="342" style="stroke:var(--cot-warm-dim)" stroke-width="3" marker-end="url(#a)"/><text x="366" y="268" text-anchor="start" font-size="22" style="fill:var(--cot-warm)">FeaturesCompany</text><rect x="6.0" y="10" width="164" height="68" rx="34" style="fill:var(--cot-wine-mid)"/><text x="88" y="54" text-anchor="middle" font-size="29" font-weight="700" style="fill:var(--cot-white)">Segment</text><rect x="385.0" y="10" width="150" height="68" rx="34" style="fill:var(--cot-wine-mid)"/><text x="460" y="54" text-anchor="middle" font-size="29" font-weight="700" style="fill:var(--cot-white)">Person</text><rect x="184.0" y="176" width="176" height="68" rx="34" style="fill:var(--cot-yellow)"/><text x="272" y="220" text-anchor="middle" font-size="29" font-weight="700" style="fill:var(--cot-wine-deep)">Episode</text><rect x="6.0" y="342" width="164" height="68" rx="34" style="fill:var(--cot-wine-mid)"/><text x="88" y="386" text-anchor="middle" font-size="29" font-weight="700" style="fill:var(--cot-white)">Chapter</text><rect x="369.0" y="342" width="170" height="68" rx="34" style="fill:var(--cot-wine-mid)"/><text x="454" y="386" text-anchor="middle" font-size="29" font-weight="700" style="fill:var(--cot-white)">Company</text></svg></div>
+</body></html>
