@@ -46,11 +46,12 @@ node Episode @description("One published episode of the Chain of Thought podcast
 }
 
 node Segment @description("One speaker turn in an episode transcript, with a deep link to that moment.")
-             @instruction("When you quote or paraphrase a segment, cite its own `url` (it opens that moment on chainofthought.show) and name the speaker. Transcripts are ASR: say so, or verify the words against the recording, before presenting a quote as exact.") {
+             @instruction("When you quote or paraphrase a segment, cite its own `url` (it opens that moment on chainofthought.show) and name the speaker. Transcripts are ASR: say so, or verify the words against the recording, before presenting a quote as exact. Never present a `sponsor_read` as an editorial view.") {
     slug: String @key
     text: String @index
     speaker: String? @index
     role: enum(host, guest, other) @index @description("host = Conor Bronsdon; guest = one of the episode's listed guests; other = anyone else (early co-hosts, narrators, ads, unattributed)")
+    sponsor_read: Bool @description("true when the turn opens a paid sponsor read. Found from the wording, so it can miss an unusual read; it does not mark sponsored episodes")
     time: String?
     seconds: I32?
     url: String
@@ -72,10 +73,12 @@ node Chapter @description("A chapter marker published on an episode page.") {
     label: String @index
     time: String?
     seconds: I32?
+    url: String @description("Opens the turn being spoken when the chapter starts; the episode page if it has no timed transcript")
+    cite: String
 }
 
 edge InEpisode: Segment -> Episode @card(0..1) { @key(@src, @dst) }
-edge SaidBy: Segment -> Person @card(0..1) @description("Set when the speaker label is the host or one of the episode's listed guests.") { @key(@src, @dst) }
+edge SaidBy: Segment -> Person @card(0..1) @description("Set when the speaker label is the host, one of the episode's listed guests, or someone who is a guest on another episode (an early co-host; the segment's role stays other).") { @key(@src, @dst) }
 edge GuestOn: Person -> Episode { @key(@src, @dst) }
 edge Hosted: Person -> Episode @description("Conor Bronsdon hosts the show; the corpus has no host field, so build.py links him to every episode.") { @key(@src, @dst) }
 edge FeaturesCompany: Episode -> Company { @key(@src, @dst) }

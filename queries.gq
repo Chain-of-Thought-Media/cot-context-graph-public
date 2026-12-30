@@ -17,15 +17,22 @@ query guests_said($q: String) @description("What guests said about a topic: tran
     limit 15
 }
 
-query search_transcripts($q: String) @description("All transcript passages (host and guests) ranked by relevance (BM25), each with speaker, role, moment link and citation.") {
+query search_transcripts($q: String) @description("All transcript passages (host and guests) ranked by relevance (BM25), each with speaker, role, moment link and citation. A sponsor_read is a paid ad, not an editorial view.") {
     match {
         $s: Segment
         $e: Episode
         $s inEpisode $e
     }
-    return { $e.number as episode, $e.title as title, $s.speaker as speaker, $s.role as role, $s.time as time, $s.text as text, $s.url as url, $s.cite as cite }
+    return { $e.number as episode, $e.title as title, $s.speaker as speaker, $s.role as role, $s.sponsor_read as sponsor_read, $s.time as time, $s.text as text, $s.url as url, $s.cite as cite }
     order { bm25($s.text, $q) desc }
     limit 15
+}
+
+query recent_episodes() @description("The latest episodes, newest first.") {
+    match { $e: Episode }
+    return { $e.published_on as published, $e.number as episode, $e.title as title, $e.url as url, $e.cite as cite }
+    order { published desc, episode desc }
+    limit 10
 }
 
 query search_episodes($q: String) @description("Episodes ranked by how well their title and summary match (BM25 on each, fused with reciprocal rank fusion).") {
@@ -35,14 +42,14 @@ query search_episodes($q: String) @description("Episodes ranked by how well thei
     limit 10
 }
 
-query search_chapters($q: String) @description("Chapter markers across the archive that match a topic: a fast map of where a subject is discussed.") {
+query search_chapters($q: String) @description("Chapter markers across the archive that match a topic: a fast map of where a subject is discussed, each linked to that moment.") {
     match {
         $c: Chapter
         search($c.label, $q)
         $e: Episode
         $c chapterOf $e
     }
-    return { $e.number as episode, $c.time as time, $c.label as chapter, $e.title as title, $e.url as url, $e.cite as cite }
+    return { $e.number as episode, $c.time as time, $c.label as chapter, $e.title as title, $c.url as url, $c.cite as cite }
     order { episode desc }
     limit 25
 }
@@ -69,7 +76,7 @@ query company_episodes($company: String) @description("Episodes featuring guests
     order { published desc }
 }
 
-query guest_said($name: String, $q: String) @description("What one guest said about a topic, across every episode they were on.") {
+query guest_said($name: String, $q: String) @description("What one guest said about a topic, across every episode they spoke on. role is other where they co-hosted rather than appeared as a guest.") {
     match {
         $p: Person
         search($p.name, $name)
@@ -78,7 +85,7 @@ query guest_said($name: String, $q: String) @description("What one guest said ab
         $e: Episode
         $s inEpisode $e
     }
-    return { $p.name as speaker, $e.number as episode, $s.time as time, $s.text as text, $s.url as url, $s.cite as cite }
+    return { $p.name as speaker, $s.role as role, $e.number as episode, $s.time as time, $s.text as text, $s.url as url, $s.cite as cite }
     order { bm25($s.text, $q) desc }
     limit 10
 }
@@ -109,7 +116,7 @@ query episode_chapters($number: I32) @description("One episode's chapter markers
         $c: Chapter
         $c chapterOf $e
     }
-    return { $c.seconds as seconds, $c.time as time, $c.label as chapter, $e.url as url }
+    return { $c.seconds as seconds, $c.time as time, $c.label as chapter, $c.url as url, $c.cite as cite }
     order { seconds asc }
 }
 

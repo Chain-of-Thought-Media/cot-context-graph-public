@@ -31,11 +31,11 @@ Needs Python 3 (standard library only) and the [Omnigraph CLI](https://github.co
 ```bash
 python3 build.py                                   # fetch the live corpus into seed/
 omnigraph init --schema schema.pg graph.omni
-for f in seed/part-*.jsonl; do omnigraph load --data "$f" --mode merge --target ./graph.omni; done
+for f in seed/part-*.jsonl; do omnigraph load --data "$f" --mode append --target ./graph.omni; done
 omnigraph index build --target ./graph.omni
 ```
 
-The seed comes in parts because Omnigraph loads at most 8,192 records of one type at a time.
+The seed comes in parts because Omnigraph loads at most 8,192 records of one type at a time. To refresh, rebuild from an empty `graph.omni`.
 
 ## Ask it
 
@@ -52,15 +52,16 @@ omnigraph query guest_said         --query queries.gq --params '{"name":"Hamel H
 | `search_transcripts` | The same over every speaker, host included, with each passage's role |
 | `who_discusses` | Which guests talk about a topic most |
 | `episode` / `episode_chapters` | One episode's guests and link, or its chapter markers |
+| `recent_episodes` | The latest episodes, newest first |
 | `search_episodes` | Episodes ranked by title and summary match |
-| `search_chapters` | Where a topic comes up across the archive, by chapter marker |
+| `search_chapters` | Where a topic comes up across the archive, by chapter marker, each linked to that moment |
 | `guest_episodes` / `company_episodes` | Everything one guest or company appeared on |
-| `guest_said` | What one guest said about a topic, across all their episodes |
+| `guest_said` | What one guest said about a topic, across every episode they spoke on, including ones they co-hosted |
 | `frequent_companies` | Companies with the most guest appearances |
 
 ## The graph
 
-`Episode` · `Segment` (one speaker turn, with `role`: host, guest or other) · `Person` (guests and the host) · `Company` ·
+`Episode` · `Segment` (one speaker turn, with `role`: host, guest or other, and `sponsor_read` for paid ads) · `Person` (guests and the host) · `Company` ·
 `Chapter` · `Corpus` (the license terms), linked by `InEpisode`, `SaidBy`, `GuestOn`,
 `Hosted`, `FeaturesCompany`, `RepresentedOn` and `ChapterOf`. Full definitions with
 descriptions: [`schema.pg`](schema.pg).
