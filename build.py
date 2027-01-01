@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build seed.jsonl for the Chain of Thought public context graph.
+"""Build seed/part-NN.jsonl for the Chain of Thought public context graph.
 
 Source: the public episode corpus at https://chainofthought.show/corpus.json
 (CC BY 4.0 text and metadata; see `usage` in the manifest). Standard library only.
@@ -20,6 +20,11 @@ from pathlib import Path
 
 HOST = "Conor Bronsdon"
 UA = "cot-context-graph-public build.py"
+# The opening of a paid sponsor read. Newer transcripts label it "(Sponsor read: Name)";
+# older ones only have the spoken line. Same rule as the public MCP server.
+SPONSOR_READ = re.compile(
+    r"^(?:\[OVERLAP\]\s*)?(?:\(Sponsor read\b|(?:This episode|Season \w+ of Chain of Thought)"
+    r" is (?:also )?(?:presented|sponsored|delivered|brought to you) by\b)", re.I)
 
 ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
 ap.add_argument("--base-url", default="https://chainofthought.show")
@@ -94,11 +99,19 @@ if manifest.get("dataUpdatedAt"):
     corpus["data_updated_at"] = manifest["dataUpdatedAt"].replace("+00:00", "Z")
 out.append({"type": "Corpus", "data": corpus})
 
+
+def named(label, names):
+    """The person a speaker label names: "Databricks' Carly Taylor" counts as Carly Taylor.
+    The longest name wins, so "Initech's Alex Kim" is never a guest called Kim."""
+    return names.get(max((n for n in names if label == n or label.endswith(" " + n)), key=len, default=None))
+
+
 host = person(HOST)
+episodes = [(e["slug"], get_json(e["json"], f"podcast/{e['slug']}.json")) for e in manifest["episodes"]]
+# Every guest of any episode, so a turn by someone who co-hosted this one still links to them.
+known = {g["name"].lower(): person(g["name"]) for _, ep in episodes for g in ep.get("guests", [])}
 n_segments = 0
-for entry in manifest["episodes"]:
-    slug = entry["slug"]
-    ep = get_json(entry["json"], f"podcast/{slug}.json")
+for slug, ep in episodes:
     url = ep["canonicalUrl"]
     data = {"slug": slug, "title": ep["title"], "url": url, "cite": cite(url)}
     for src, dst in [("episode", "number"), ("season", "season"), ("durationSeconds", "duration_seconds")]:
@@ -124,9 +137,13 @@ for entry in manifest["episodes"]:
                 edges.add(("FeaturesCompany", slug, cid))
                 edges.add(("RepresentedOn", pid, cid))
 
+    timed = [s for s in ep.get("transcript", []) if isinstance(s.get("seconds"), int)]
     for c in ep.get("chapters", []):
         cslug = f"{slug}@{c.get('time') or len(out)}"
-        cd = {"slug": cslug, "label": c["label"]}
+        # Link to the turn being spoken when the chapter starts, or the page if it starts before anyone speaks.
+        turns = [s for s in timed if isinstance(c.get("seconds"), int) and s["seconds"] <= c["seconds"]]
+        curl = max(turns, key=lambda s: (s["seconds"], s["index"]))["url"] if turns else url
+        cd = {"slug": cslug, "label": c["label"], "url": curl, "cite": cite(curl)}
         if c.get("time"):
             cd["time"] = c["time"]
         if isinstance(c.get("seconds"), int):
@@ -151,12 +168,14 @@ for entry in manifest["episodes"]:
             role = "host"
             edges.add(("SaidBy", sslug, host))
         else:
-            # "Databricks' Carly Taylor" counts as Carly Taylor
-            match = next((pid for name, pid in guests.items() if label == name or label.endswith(" " + name)), None)
+            match = named(label, guests)
             if match:
                 role = "guest"
+            match = match or named(label, known)  # a co-host here who is a guest elsewhere
+            if match:
                 edges.add(("SaidBy", sslug, match))
         sd["role"] = role
+        sd["sponsor_read"] = bool(SPONSOR_READ.match(s["text"]))
         n_segments += 1
 
 # Omnigraph caps one load at 8,192 keyed records per type, so write parts that
@@ -180,5 +199,5 @@ for i, part in enumerate(parts):
         for rec in part:
             f.write(json.dumps(rec, ensure_ascii=False) + "\n")
 
-print(f"episodes {len(manifest['episodes'])}, segments {n_segments}, people {len(people)}, "
+print(f"episodes {len(episodes)}, segments {n_segments}, people {len(people)}, "
       f"companies {len(companies)}, edges {len(edges)}, parts {len(parts)}", file=sys.stderr)
