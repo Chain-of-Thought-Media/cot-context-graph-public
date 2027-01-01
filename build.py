@@ -101,8 +101,9 @@ out.append({"type": "Corpus", "data": corpus})
 
 
 def named(label, names):
-    """The person a speaker label names: "Databricks' Carly Taylor" counts as Carly Taylor."""
-    return names.get(label) or next((pid for name, pid in names.items() if label.endswith(" " + name)), None)
+    """The person a speaker label names: "Databricks' Carly Taylor" counts as Carly Taylor.
+    The longest name wins, so "Initech's Alex Kim" is never a guest called Kim."""
+    return names.get(max((n for n in names if label == n or label.endswith(" " + n)), key=len, default=None))
 
 
 host = person(HOST)

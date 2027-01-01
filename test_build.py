@@ -34,7 +34,7 @@ EPISODES = [
         (55, "Conor Bronsdon", "Yes, this episode is sponsored by Example, and thank you."),
         (60, "Initech's Sam Lee", "One more co-host question."),
     ], chapters=[(0, "Start"), (25, "Middle")]),
-    episode(2, [("Sam Lee", None)], [], chapters=[(5, "No transcript yet")]),
+    episode(2, [("Lee", None), ("Sam Lee", None)], [], chapters=[(5, "No transcript yet")]),
     episode(3, [], [(9, "Conor Bronsdon", "Welcome back.")], chapters=[(0, "Intro music")]),
 ]
 

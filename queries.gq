@@ -76,7 +76,7 @@ query company_episodes($company: String) @description("Episodes featuring guests
     order { published desc }
 }
 
-query guest_said($name: String, $q: String) @description("What one guest said about a topic, across every episode they spoke on. role is other where they co-hosted rather than appeared as a guest.") {
+query guest_said($name: String, $q: String) @description("What one guest said about a topic, across every episode they spoke on. role is other where they co-hosted rather than appeared as a guest. A sponsor_read is a paid ad, not an editorial view.") {
     match {
         $p: Person
         search($p.name, $name)
@@ -85,7 +85,7 @@ query guest_said($name: String, $q: String) @description("What one guest said ab
         $e: Episode
         $s inEpisode $e
     }
-    return { $p.name as speaker, $s.role as role, $e.number as episode, $s.time as time, $s.text as text, $s.url as url, $s.cite as cite }
+    return { $p.name as speaker, $s.role as role, $s.sponsor_read as sponsor_read, $e.number as episode, $s.time as time, $s.text as text, $s.url as url, $s.cite as cite }
     order { bm25($s.text, $q) desc }
     limit 10
 }
