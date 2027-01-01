@@ -32,8 +32,10 @@ EPISODES = [
         (40, "Conor Bronsdon", "(Sponsor read: Example) Example runs agents."),
         (50, "Conor Bronsdon", "[OVERLAP] Season four of Chain of Thought is presented by Example."),
         (55, "Conor Bronsdon", "Yes, this episode is sponsored by Example, and thank you."),
+        (60, "Initech's Sam Lee", "One more co-host question."),
     ], chapters=[(0, "Start"), (25, "Middle")]),
     episode(2, [("Sam Lee", None)], [], chapters=[(5, "No transcript yet")]),
+    episode(3, [], [(9, "Conor Bronsdon", "Welcome back.")], chapters=[(0, "Intro music")]),
 ]
 
 
@@ -65,6 +67,7 @@ class Build(unittest.TestCase):
         said = {src: who for kind, src, who in self.edges if kind == "SaidBy"}
         self.assertEqual(said["1-example#t-1"], "ana-ruiz")
         self.assertEqual(said["1-example#t-2"], "sam-lee")  # linked, though only a co-host here
+        self.assertEqual(said["1-example#t-7"], "sam-lee")  # and under a company prefix
         self.assertNotIn("1-example#t-3", said)
         self.assertNotIn(("GuestOn", "sam-lee", "1-example"), self.edges)
 
@@ -75,6 +78,7 @@ class Build(unittest.TestCase):
     def test_chapters_link_to_the_turn_they_start_in(self):
         self.assertEqual(self.nodes[("Chapter", "1-example@0:25")]["url"], f"{SITE}/1-example/#t-2")
         self.assertEqual(self.nodes[("Chapter", "2-example@0:05")]["url"], f"{SITE}/2-example/")
+        self.assertEqual(self.nodes[("Chapter", "3-example@0:00")]["url"], f"{SITE}/3-example/")
 
     def test_every_citable_record_cites_its_own_url(self):
         for (kind, _), data in self.nodes.items():

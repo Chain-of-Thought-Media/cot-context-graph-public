@@ -99,6 +99,12 @@ if manifest.get("dataUpdatedAt"):
     corpus["data_updated_at"] = manifest["dataUpdatedAt"].replace("+00:00", "Z")
 out.append({"type": "Corpus", "data": corpus})
 
+
+def named(label, names):
+    """The person a speaker label names: "Databricks' Carly Taylor" counts as Carly Taylor."""
+    return names.get(label) or next((pid for name, pid in names.items() if label.endswith(" " + name)), None)
+
+
 host = person(HOST)
 episodes = [(e["slug"], get_json(e["json"], f"podcast/{e['slug']}.json")) for e in manifest["episodes"]]
 # Every guest of any episode, so a turn by someone who co-hosted this one still links to them.
@@ -133,7 +139,7 @@ for slug, ep in episodes:
     timed = [s for s in ep.get("transcript", []) if isinstance(s.get("seconds"), int)]
     for c in ep.get("chapters", []):
         cslug = f"{slug}@{c.get('time') or len(out)}"
-        # Link to the turn being spoken when the chapter starts, or the page if there is none.
+        # Link to the turn being spoken when the chapter starts, or the page if it starts before anyone speaks.
         turns = [s for s in timed if isinstance(c.get("seconds"), int) and s["seconds"] <= c["seconds"]]
         curl = max(turns, key=lambda s: (s["seconds"], s["index"]))["url"] if turns else url
         cd = {"slug": cslug, "label": c["label"], "url": curl, "cite": cite(curl)}
@@ -161,11 +167,10 @@ for slug, ep in episodes:
             role = "host"
             edges.add(("SaidBy", sslug, host))
         else:
-            # "Databricks' Carly Taylor" counts as Carly Taylor
-            match = next((pid for name, pid in guests.items() if label == name or label.endswith(" " + name)), None)
+            match = named(label, guests)
             if match:
                 role = "guest"
-            match = match or known.get(label)  # a co-host here who is a guest elsewhere
+            match = match or named(label, known)  # a co-host here who is a guest elsewhere
             if match:
                 edges.add(("SaidBy", sslug, match))
         sd["role"] = role

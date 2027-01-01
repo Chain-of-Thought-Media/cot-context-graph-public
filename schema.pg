@@ -73,7 +73,7 @@ node Chapter @description("A chapter marker published on an episode page.") {
     label: String @index
     time: String?
     seconds: I32?
-    url: String @description("Opens the turn being spoken when the chapter starts; the episode page if it has no timed transcript")
+    url: String @description("Opens the turn being spoken when the chapter starts; the episode page if it starts before the first turn, or the transcript has no times")
     cite: String
 }
 
